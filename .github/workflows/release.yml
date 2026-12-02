@@ -1,0 +1,58 @@
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 9.0.x
+
+      - name: Download ffprobe
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'ffmpeg-win64.zip'
+          $extractDir = Join-Path $env:RUNNER_TEMP 'ffmpeg-win64'
+          Invoke-WebRequest -Uri 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-win64-gpl.zip' -OutFile $archive
+          Expand-Archive -Path $archive -DestinationPath $extractDir -Force
+          $ffprobe = Get-ChildItem -Path $extractDir -Recurse -Filter ffprobe.exe | Select-Object -First 1
+          if (-not $ffprobe) { throw 'ffprobe.exe was not found in the downloaded archive' }
+          Copy-Item $ffprobe.FullName (Join-Path $env:RUNNER_TEMP 'ffprobe.exe') -Force
+
+      - name: Publish
+        shell: pwsh
+        run: |
+          $publishDir = Join-Path $env:RUNNER_TEMP 'publish/VideoTinyTool'
+          dotnet publish src/VideoTinyTool.App/VideoTinyTool.App.csproj `
+            -c Release -r win-x64 --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:DebugType=none `
+            -o $publishDir
+          if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
+          Copy-Item (Join-Path $env:RUNNER_TEMP 'ffprobe.exe') (Join-Path $publishDir 'ffprobe.exe') -Force
+          foreach ($required in 'VideoTinyTool.exe', 'ffmpeg.exe', 'ffprobe.exe', 'assets/fonts', 'assets/localization') {
+            if (-not (Test-Path (Join-Path $publishDir $required))) { throw "$required is missing from the publish output" }
+          }
+
+      - name: Package
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "$env:RUNNER_TEMP/publish/VideoTinyTool/*" -DestinationPath "$env:RUNNER_TEMP/VideoTinyTool-win-x64.zip" -Force
+
+      - name: Publish release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: VideoTinyTool v1.0.${{ github.run_number }}
+          files: ${{ runner.temp }}/VideoTinyTool-win-x64.zip
+          make_latest: true
+          target_commitish: ${{ github.sha }}
