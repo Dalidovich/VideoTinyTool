@@ -1224,6 +1224,7 @@ public sealed class EditorApplication : IEditorHost, IDisposable
             ShowMessage(I18n.Dialogs.FontsTitle, fontWarning);
         }
 
+        FFmpegRuntime.ExtractBundledFFmpeg();
         if (!FFmpegRuntime.Available)
         {
             ShowMessage(I18n.Dialogs.FFmpegMissingTitle, FFmpegRuntime.MissingBinariesMessage);

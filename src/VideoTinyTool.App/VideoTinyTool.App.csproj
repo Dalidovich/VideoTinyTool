@@ -47,6 +47,7 @@
   <Target Name="DropNativeLibrariesFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
     <ItemGroup>
       <ResolvedFileToPublish Remove="@(NativeCopyLocalItems)" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Filename)%(Extension)' == 'ffmpeg.exe'" />
     </ItemGroup>
   </Target>
 

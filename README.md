@@ -126,9 +126,9 @@ dotnet test    tests/VideoTinyTool.Tests/VideoTinyTool.Tests.csproj
 dotnet publish src/VideoTinyTool.App/VideoTinyTool.App.csproj -c Release -o publish
 ```
 
-`ffmpeg.exe` приходит из пакета `NReco.VideoConverter` и копируется в выходную папку автоматически. `ffprobe.exe` в пакет не входит: цель `StageFFprobe` берёт его из папки `tools/`, а если её нет — из `PATH`. Подойдёт любая сборка ffmpeg 6 или новее.
+`ffmpeg.exe` вшит в библиотеку пакета `NReco.VideoConverter`: в папку публикации он не попадает, приложение само распаковывает его рядом с exe при первом запуске. `ffprobe.exe` в пакет не входит: цель `StageFFprobe` берёт его из папки `tools/`, а если её нет — из `PATH`. Подойдёт любая сборка ffmpeg 6 или новее.
 
-Результат публикации — папка поставки: `VideoTinyTool.exe`, рядом `ffmpeg.exe`, `ffprobe.exe` и `assets/` со шрифтами и файлами локализации. Все DLL, включая нативные CSFML, лежат внутри exe и выкладываются в `runtime/` рядом с ним при первом запуске. `settings.json` создаётся там же.
+Результат публикации — папка поставки: `VideoTinyTool.exe`, рядом `ffprobe.exe` и `assets/` со шрифтами и файлами локализации. Все DLL, включая нативные CSFML, лежат внутри exe и выкладываются в `runtime/` рядом с ним при первом запуске. `ffmpeg.exe` и `settings.json` создаются там же.
 
 ## Портабельность
 

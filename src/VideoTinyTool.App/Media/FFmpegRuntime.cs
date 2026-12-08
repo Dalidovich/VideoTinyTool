@@ -31,6 +31,22 @@ public static class FFmpegRuntime
         }
     }
 
+    public static void ExtractBundledFFmpeg()
+    {
+        if (FFmpegAvailable)
+        {
+            return;
+        }
+
+        try
+        {
+            CreateConverter().ExtractFFmpeg();
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+        }
+    }
+
     public static FFMpegConverter CreateConverter() => new()
     {
         FFMpegToolPath = AppPaths.FFmpegDirectory

@@ -39,7 +39,7 @@ jobs:
             -o $publishDir
           if ($LASTEXITCODE -ne 0) { throw 'dotnet publish failed' }
           Copy-Item (Join-Path $env:RUNNER_TEMP 'ffprobe.exe') (Join-Path $publishDir 'ffprobe.exe') -Force
-          foreach ($required in 'VideoTinyTool.exe', 'ffmpeg.exe', 'ffprobe.exe', 'assets/fonts', 'assets/localization') {
+          foreach ($required in 'VideoTinyTool.exe', 'ffprobe.exe', 'assets/fonts', 'assets/localization') {
             if (-not (Test-Path (Join-Path $publishDir $required))) { throw "$required is missing from the publish output" }
           }
 
